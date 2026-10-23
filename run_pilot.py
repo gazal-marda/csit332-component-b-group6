@@ -20,6 +20,8 @@ N_REPLICATES = 100
 N_FOLDS = 5
 FEATURES = ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10"]
 COLUMNS = ["dataset_id", "protocol_id", "n_sub", "replicate_id", "classifier_id", "fold_id", "auc"]
+SPLIT_SEED = 13
+FROZEN_FRACTION = 0.3
 
 
 def get_classifiers():
@@ -31,6 +33,11 @@ def get_classifiers():
         "rf": RandomForestClassifier(n_estimators=100, random_state=0),
         "gb": HistGradientBoostingClassifier(max_iter=100, random_state=0),
     }
+
+
+def split_pool_frozen(data):
+    pool, frozen = train_test_split(data, test_size=FROZEN_FRACTION, stratify=data["y"], random_state=SPLIT_SEED)
+    return pool.reset_index(drop=True), frozen.reset_index(drop=True)
 
 
 def make_seed(n_sub, replicate_id):
@@ -71,11 +78,14 @@ def main():
     data = pd.read_csv(data_path)
     print("loaded", data.shape[0], "rows from", data_path, flush=True)
 
+    pool, frozen = split_pool_frozen(data)
+    print("study pool:", len(pool), "rows, frozen test set:", len(frozen), "rows, split_seed =", SPLIT_SEED, flush=True)
+
     all_rows = []
     start = time.time()
     for n_sub in SAMPLE_SIZES:
         for replicate_id in range(1, N_REPLICATES + 1):
-            all_rows.extend(run_replicate(data, n_sub, replicate_id))
+            all_rows.extend(run_replicate(pool, n_sub, replicate_id))
             if replicate_id % 20 == 0:
                 elapsed = time.time() - start
                 print(f"n_sub={n_sub}  replicate {replicate_id}/{N_REPLICATES}  {elapsed:.0f}s elapsed", flush=True)

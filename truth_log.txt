@@ -1,0 +1,9 @@
+study pool: 14000 rows, frozen test set: 6000 rows
+n_sub=50  done in 39s
+n_sub=100  done in 45s
+n_sub=200  done in 57s
+n_sub=500  done in 92s
+asymptotic fits done in 156s
+wrote 30 rows to truth.csv
+wrote 6 rows to stability.csv
+total time: 388 seconds (6.5 minutes)

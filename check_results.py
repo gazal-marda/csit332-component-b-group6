@@ -3,9 +3,14 @@ import os
 import numpy as np
 import pandas as pd
 
-from run_pilot import (COLUMNS, DATA_PATH, N_FOLDS, N_REPLICATES, OUT_PATH,
-                       SAMPLE_SIZES, draw_sample, get_classifiers, make_splits,
-                       run_replicate)
+from sklearn.model_selection import train_test_split
+
+from run_pilot import (COLUMNS, DATA_PATH, FROZEN_FRACTION, N_FOLDS,
+                       N_REPLICATES, OUT_PATH, SAMPLE_SIZES, SPLIT_SEED,
+                       draw_sample, get_classifiers, make_splits,
+                       run_replicate, split_pool_frozen)
+from truth import (STABILITY_OUT_PATH, TRUTH_COLUMNS, TRUTH_OUT_PATH,
+                   N_ASYMPTOTIC_FITS, N_TRUTH_REPLICATES, truth_for_size)
 
 
 def check_format(results):
@@ -36,6 +41,23 @@ def check_format(results):
         problems.append("some classifier has a number of folds other than 5")
     if results.duplicated(["n_sub", "replicate_id", "classifier_id", "fold_id"]).any():
         problems.append("duplicate rows found")
+    return problems
+
+
+def check_pool_frozen(data, pool, frozen):
+    problems = []
+    expected_frozen = round(len(data) * FROZEN_FRACTION)
+    if abs(len(frozen) - expected_frozen) > 1:
+        problems.append(f"frozen set has {len(frozen)} rows, expected close to {expected_frozen}")
+    if len(pool) + len(frozen) != len(data):
+        problems.append("pool and frozen rows do not add up to the full dataset")
+    pool_idx, frozen_idx = train_test_split(
+        data.index, test_size=FROZEN_FRACTION, stratify=data["y"], random_state=SPLIT_SEED)
+    if set(pool_idx) & set(frozen_idx):
+        problems.append("pool and frozen sets appear to overlap")
+    full_rate = data["y"].mean()
+    if abs(pool["y"].mean() - full_rate) > 0.02 or abs(frozen["y"].mean() - full_rate) > 0.02:
+        problems.append("class balance in pool or frozen set drifted from the full data")
     return problems
 
 
@@ -84,6 +106,50 @@ def check_reproducible(data, results):
     return problems
 
 
+def check_truth(truth, pool, frozen):
+    problems = []
+    classifiers = set(get_classifiers())
+    expected_rows = len(classifiers) * (len(SAMPLE_SIZES) + 1)
+    if list(truth.columns) != TRUTH_COLUMNS:
+        problems.append("truth.csv column names or order are wrong")
+    if len(truth) != expected_rows:
+        problems.append(f"expected {expected_rows} rows in truth.csv but found {len(truth)}")
+    if truth["true_auc"].isna().any():
+        problems.append("truth.csv has missing values")
+    if not truth["true_auc"].between(0, 1).all():
+        problems.append("some true_auc values in truth.csv are outside 0 to 1")
+    if set(truth["dataset_id"]) != {"synthetic_pilot"}:
+        problems.append("dataset_id is not synthetic_pilot everywhere in truth.csv")
+    if set(truth["classifier_id"]) != classifiers:
+        problems.append("classifier ids in truth.csv do not match the spec")
+    expected_n_sub = set(str(n) for n in SAMPLE_SIZES) | {"asymptotic"}
+    if set(truth["n_sub"].astype(str)) != expected_n_sub:
+        problems.append("n_sub values in truth.csv are not the four sample sizes plus asymptotic")
+    if truth.duplicated(["classifier_id", "n_sub"]).any():
+        problems.append("duplicate classifier/n_sub rows in truth.csv")
+
+    X_frozen = frozen[["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10"]].to_numpy()
+    y_frozen = frozen["y"].to_numpy()
+    n_sub = SAMPLE_SIZES[0]
+    rerun = truth_for_size(pool, X_frozen, y_frozen, n_sub)
+    for classifier_id, value in rerun.items():
+        row = truth[(truth["classifier_id"] == classifier_id) & (truth["n_sub"].astype(str) == str(n_sub))]
+        if row.empty or not np.isclose(row["true_auc"].iloc[0], value, atol=1e-9):
+            problems.append(f"rerun of truth at n_sub={n_sub} for {classifier_id} does not match truth.csv")
+    return problems
+
+
+def check_stability(stability):
+    problems = []
+    if set(stability["classifier_id"]) != set(get_classifiers()):
+        problems.append("stability.csv is missing some classifiers")
+    if (stability["std_auc"] < 0).any() or (stability["range_auc"] < 0).any():
+        problems.append("negative spread values in stability.csv")
+    if (stability["range_auc"] < stability["std_auc"]).any():
+        problems.append("range smaller than standard deviation, which should not happen")
+    return problems
+
+
 def make_summary(results):
     rep = (results.groupby(["n_sub", "replicate_id", "classifier_id"])["auc"]
            .mean().reset_index(name="rep_auc"))
@@ -118,13 +184,29 @@ def main():
 
     if os.path.exists(DATA_PATH):
         data = pd.read_csv(DATA_PATH)
-        report("same seed gives same sample", check_samples(data))
-        fold_problems, smallest = check_folds(data)
+        pool, frozen = split_pool_frozen(data)
+        print(f"      study pool {len(pool)} rows, frozen set {len(frozen)} rows, split_seed={SPLIT_SEED}")
+        report("pool and frozen set look right", check_pool_frozen(data, pool, frozen))
+        report("same seed gives same sample", check_samples(pool))
+        fold_problems, smallest = check_folds(pool)
         report("every fold has both classes", fold_problems)
         print("      fewest positives in any test fold:", smallest)
-        report("rerun matches stored results", check_reproducible(data, results))
+        report("rerun matches stored results", check_reproducible(pool, results))
+
+        if os.path.exists(TRUTH_OUT_PATH):
+            truth = pd.read_csv(TRUTH_OUT_PATH)
+            print(f"      ({N_TRUTH_REPLICATES} replicates per sample size, {N_ASYMPTOTIC_FITS} asymptotic fits)")
+            report("format of truth.csv, and a rerun at n_sub=50", check_truth(truth, pool, frozen))
+        else:
+            print("truth.csv not found, skipped that check")
+
+        if os.path.exists(STABILITY_OUT_PATH):
+            stability = pd.read_csv(STABILITY_OUT_PATH)
+            report("format of stability.csv", check_stability(stability))
+        else:
+            print("stability.csv not found, skipped that check")
     else:
-        print("data file not found, skipped the sample, fold and rerun checks")
+        print("data file not found, skipped the sample, fold, rerun and truth checks")
 
     summary, rep = make_summary(results)
     summary.to_csv("summary_by_classifier.csv", index=False, float_format="%.4f")
