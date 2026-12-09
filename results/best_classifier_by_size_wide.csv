@@ -1,0 +1,4 @@
+dataset_id,50,100,200,500,1000,2000,asymptotic
+adult,rf (0.7979),rf (0.8234),rf (0.8447),rf (0.8661),rf (0.8762),gb (0.886),gb (0.9229)
+magic_gamma,svm (0.8025),rf (0.8377),rf (0.8651),rf (0.8914),rf (0.9026),rf (0.9132),gb (0.9335)
+synthetic_pilot,logreg (0.682),logreg (0.7221),logreg (0.756),svm (0.7868),svm (0.8037),svm (0.8156),gb (0.8388)

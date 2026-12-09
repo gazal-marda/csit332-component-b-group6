@@ -1,0 +1,19 @@
+dataset_id: adult
+pool_rows: 34189
+frozen_rows: 14653
+frozen rows used to score truth: 10000
+frozen subset seed: 332
+asymptotic fit rows: 20000
+truth replicates: 50
+asymptotic fits: 10
+os: Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+cores_available: 2
+cores_used: 2
+python: 3.13.18
+numpy: 2.5.4
+pandas: 3.0.6
+scipy: 1.18.1
+scikit-learn: 1.9.1
+joblib: 1.6.0
+run_seconds: 744

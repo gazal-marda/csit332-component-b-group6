@@ -1,0 +1,48 @@
+compared 42 values from validation/reference_truth_v2.csv
+     dataset_id classifier_id      n_sub  true_auc_reference  true_auc_ours  difference  abs_difference
+synthetic_pilot         dtree         50              0.5590         0.5570     -0.0020          0.0020
+synthetic_pilot         dtree        100              0.5796         0.5715     -0.0081          0.0081
+synthetic_pilot         dtree        200              0.5918         0.5929      0.0011          0.0011
+synthetic_pilot         dtree        500              0.6317         0.6235     -0.0082          0.0082
+synthetic_pilot         dtree       1000              0.6688         0.6615     -0.0074          0.0074
+synthetic_pilot         dtree       2000              0.6973         0.6911     -0.0062          0.0062
+synthetic_pilot            gb         50              0.6244         0.6220     -0.0024          0.0024
+synthetic_pilot            gb        100              0.6863         0.6788     -0.0075          0.0075
+synthetic_pilot            gb        200              0.7186         0.7221      0.0035          0.0035
+synthetic_pilot            gb        500              0.7584         0.7605      0.0021          0.0021
+synthetic_pilot            gb       1000              0.7830         0.7840      0.0011          0.0011
+synthetic_pilot            gb       2000              0.8013         0.8034      0.0021          0.0021
+synthetic_pilot           knn         50              0.6270         0.6254     -0.0016          0.0016
+synthetic_pilot           knn        100              0.6671         0.6539     -0.0132          0.0132
+synthetic_pilot           knn        200              0.6780         0.6784      0.0003          0.0003
+synthetic_pilot           knn        500              0.6977         0.6971     -0.0006          0.0006
+synthetic_pilot           knn       1000              0.7114         0.7098     -0.0016          0.0016
+synthetic_pilot           knn       2000              0.7235         0.7228     -0.0007          0.0007
+synthetic_pilot        logreg         50              0.6832         0.6820     -0.0012          0.0012
+synthetic_pilot        logreg        100              0.7299         0.7221     -0.0078          0.0078
+synthetic_pilot        logreg        200              0.7548         0.7560      0.0012          0.0012
+synthetic_pilot        logreg        500              0.7734         0.7747      0.0013          0.0013
+synthetic_pilot        logreg       1000              0.7807         0.7810      0.0003          0.0003
+synthetic_pilot        logreg       2000              0.7853         0.7839     -0.0013          0.0013
+synthetic_pilot            rf         50              0.6555         0.6508     -0.0047          0.0047
+synthetic_pilot            rf        100              0.6980         0.6853     -0.0128          0.0128
+synthetic_pilot            rf        200              0.7247         0.7243     -0.0005          0.0005
+synthetic_pilot            rf        500              0.7549         0.7515     -0.0033          0.0033
+synthetic_pilot            rf       1000              0.7734         0.7683     -0.0051          0.0051
+synthetic_pilot            rf       2000              0.7882         0.7826     -0.0056          0.0056
+synthetic_pilot           svm         50              0.6774         0.6729     -0.0045          0.0045
+synthetic_pilot           svm        100              0.7262         0.7168     -0.0094          0.0094
+synthetic_pilot           svm        200              0.7551         0.7552      0.0001          0.0001
+synthetic_pilot           svm        500              0.7859         0.7868      0.0010          0.0010
+synthetic_pilot           svm       1000              0.8044         0.8037     -0.0007          0.0007
+synthetic_pilot           svm       2000              0.8153         0.8156      0.0002          0.0002
+synthetic_pilot         dtree asymptotic              0.7395         0.7333     -0.0062          0.0062
+synthetic_pilot            gb asymptotic              0.8379         0.8388      0.0009          0.0009
+synthetic_pilot           knn asymptotic              0.7381         0.7401      0.0020          0.0020
+synthetic_pilot        logreg asymptotic              0.7886         0.7875     -0.0011          0.0011
+synthetic_pilot            rf asymptotic              0.8147         0.8131     -0.0016          0.0016
+synthetic_pilot           svm asymptotic              0.8166         0.8224      0.0059          0.0059
+
+largest difference: 0.0132 (knn at n_sub=100)
+mean difference (ours minus reference): -0.0024
+values within 0.01: 40 of 42

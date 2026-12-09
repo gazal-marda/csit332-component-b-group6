@@ -1,0 +1,11 @@
+dataset_id,script,source,final_rows,final_features,prevalence,split_file,split_seed,md5,prepared_by
+adult,prep/prepare_adult.py,OpenML 1590,48842,96,0.239,data/adult_split.json,332,f4d5087d824677a47d3d509406535c18,Sheikh Mohsin
+bank_marketing,prep/prepare_bank_marketing.py,OpenML 1461,45211,39,0.117,data/bank_marketing_split.json,332,fabc72804f2106f14a7248124b9e0581,Priyansha Arora
+covertype,prep/prepare_covertype.py,OpenML 1596,581012,54,0.488,data/covertype_split.json,332,228ed09df4a8f096db445be7f36ce118,Tejas Bhardwaj
+diabetes130,prep/prepare_diabetes130.py,OpenML 4541,101766,133,0.112,data/diabetes130_split.json,42,ae483b2dbbd34bd9642993f850b8ad5d,Soummil Goel
+kick,prep/prepare_kick.py,OpenML 41162,72983,180,0.123,data/kick_split.json,42,f0ee2dd5c64ad6b87bdebb3f55fc7c57,Soummil Goel
+porto_seguro,prep/prepare_porto_seguro.py,OpenML 42742,595212,119,0.036,data/porto_seguro_split.json,42,c94546b902939de1c6dfbcd40db82ff4,Soummil Goel
+aps_failure,prep/prepare_aps_failure.py,OpenML 41138,76000,159,0.018,data/aps_failure_split.json,42,8562e1b048e48aeb65d559684b8cfbab,Soummil Goel
+miniboone,prep/prepare_miniboone.py,OpenML 41150,129596,50,0.282,data/miniboone_split.json,42,0e32597dca9a0bb46f2e8fcdb5ce7fb2,Sheikh Mohsin
+nomao,prep/prepare_nomao.py,OpenML 1486,34465,145,0.286,data/nomao_split.json,42,73a09b8fdbf41fde3f52b60058b7edf7,Priyansha Arora
+higgs,prep/prepare_higgs.py,OpenML 42769,1000000,28,0.470,data/higgs_split.json,42,af8f0e053fb649dfb25ae6c4b155a7cf,Tejas Bhardwaj

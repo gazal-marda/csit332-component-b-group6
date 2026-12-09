@@ -1,0 +1,6 @@
+study arm: 432 rows, 72 of them random forest
+same run twice with 1 job: identical = True
+1 job against 4 jobs: identical = True
+random forest rows only, 1 job against 4 jobs: identical = True
+truth arm (n=50, 4 replicates), 1 job against 4 jobs: identical = True
+random forest reproduces

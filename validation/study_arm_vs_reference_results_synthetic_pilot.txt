@@ -1,0 +1,5 @@
+compared 72 cells (protocol, n_sub, classifier) present in both files
+mean difference (ours minus reference): -0.0018
+cells within 0.01: 54 of 72
+cells with |z| above 2: 3, above 3: 0
+largest |z|: 2.61
