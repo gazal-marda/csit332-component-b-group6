@@ -1,6 +1,6 @@
 # CSIT332 Semester Project - Component B (The Runs)
 
-**Group 4**
+**Group 6**
 
 Contributors: Gazal, Brij, Heena
 
