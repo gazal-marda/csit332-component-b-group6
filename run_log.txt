@@ -1,8 +1,0 @@
-loaded 20000 rows from data/synthetic_pilot.csv
-study pool: 14000 rows, frozen test set: 6000 rows, split_seed = 13
-n_sub=50  completed 100 replicates  69s elapsed
-n_sub=100  completed 100 replicates  73s elapsed
-n_sub=200  completed 100 replicates  90s elapsed
-n_sub=500  completed 100 replicates  150s elapsed
-wrote 12000 rows to results.csv
-total time: 382 seconds (6.4 minutes)
